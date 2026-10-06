@@ -10,7 +10,10 @@ from portopt.config import load_prereg
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="portopt")
-    parser.add_argument("command", choices=["fetch", "validate", "panel"])
+    parser.add_argument(
+        "command", choices=["fetch", "validate", "panel", "dev", "validation", "holdout", "extras"]
+    )
+    parser.add_argument("--force", action="store_true", help="re-run holdout (log in decisions.md)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     p = load_prereg()
@@ -26,6 +29,13 @@ def main(argv: list[str] | None = None) -> None:
         from portopt.data.validate import write_report
 
         write_report(p)
+    else:
+        from portopt import research
+
+        if args.command == "holdout":
+            research.stage_holdout(p, force=args.force)
+        else:
+            getattr(research, f"stage_{args.command}")(p)
 
 
 if __name__ == "__main__":
