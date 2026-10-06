@@ -36,7 +36,7 @@ Research sources are in `docs/research/`. The adversarial review that changed se
   - Single stocks (survivorship bias)
   - A varying universe as the headline (kept as a sensitivity check only)
   - A fixed 2016+ window for everything (loses the 2008 crisis)
-- **Status:** proposed (open question Q1).
+- **Status:** accepted (owner, 2026-10-06, Q1).
 
 ## D004 Sample start 2007-04-11, GFC inside development
 - **Decision:**
@@ -129,7 +129,7 @@ Research sources are in `docs/research/`. The adversarial review that changed se
   - Regime R (comparison): 8% vol target, gross leverage cap 2.0, borrowing at T-bill + 50 bp.
 - **Rationale:** min-var and ERC never reach a 10% cap, so a cap alone compares strategies with unequal risk.
 - **Alternative rejected:** a single unlevered regime.
-- **Status:** proposed (open question Q2).
+- **Status:** accepted (owner, 2026-10-06, Q2).
 
 ## D012 Risk budget defaults
 - **Decision:**
@@ -188,7 +188,7 @@ Research sources are in `docs/research/`. The adversarial review that changed se
   - Realized-vol pricing.
   - Real option chains in MVP (paid; upgrade path in `01_data_audit.md`).
 - **Optional extras:** trend-following, CPPI, BTC futures with a basis scenario.
-- **Status:** proposed (open question Q4).
+- **Status:** accepted (owner, 2026-10-06, Q4).
 
 ## D018 Deliverables: static report first, Streamlit second
 - **Decision:**
@@ -198,7 +198,7 @@ Research sources are in `docs/research/`. The adversarial review that changed se
   - Streamlit Community Cloud apps sleep, so a reviewer may hit a cold start.
   - Serving Tiingo-derived price series publicly would be redistribution.
 - **Alternatives rejected:** Dash (heavier) and Panel (only useful for a Pyodide static export).
-- **Status:** proposed (open question Q3).
+- **Status:** superseded by D021 (owner answer to Q3).
 
 ## D019 Stack
 - **Decision:**
@@ -214,3 +214,12 @@ Research sources are in `docs/research/`. The adversarial review that changed se
   - No FX conversion is needed (USD base).
   - EFA/EEM dividend withholding and DBC contango are already reflected in the prices.
 - **Status:** proposed.
+
+## D021 Publishing: private first, public once verified
+- **Decision:**
+  - Build and iterate in private: a private repo and a local static report and Streamlit app.
+  - Go public (GitHub Pages report, optional hosted Streamlit) only after every milestone check passes and the owner signs off.
+  - The public version shows derived outputs only: strategy returns, weights, metrics. It never shows raw vendor prices.
+- **Rationale:** the owner's answer to Q3. Licensing constraints still apply at the public stage.
+- **Supersedes:** D018. The static-report-first ordering from D018 is kept.
+- **Status:** accepted (owner, 2026-10-06).

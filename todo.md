@@ -4,11 +4,8 @@ Claude cannot do these items. Tick them off as you go.
 
 ## Before "implement" (blocking)
 
-- [ ] **Review `plan.md` and `decisions.md`, then answer the open questions.**
-  - Q1: Should the headline universe be core-14 ETFs with crypto as a separate add-on, or should crypto be in the headline?
-  - Q2: Run both risk regimes (unlevered and risk-matched with leverage), or unlevered only?
-  - Q3: Publish publicly (static report on GitHub Pages, derived outputs only), or keep everything private and local?
-  - Q4: Options scope: simulator plus put/collar calibrated to PPUT, or simulator only?
+- [x] **Answer the open questions** (2026-10-06). Q1: core-14 headline with crypto add-on. Q2: run both regimes. Q3: private first, public once verified. Q4: simulator plus put/collar.
+- [ ] **Review `plan.md` and `decisions.md`.**
 - [ ] **Confirm or change the risk-budget numbers** in D012:
   - 10% vol cap
   - 30% per-asset cap
@@ -32,7 +29,7 @@ Claude cannot do these items. Tick them off as you go.
 ## Optional
 
 - [ ] Get a FRED API key and store it as `FRED_API_KEY`. Only needed if the plain FRED CSV download turns out to be rate-limited.
-- [ ] Decide whether the repo will be public or private. This affects D018 and licensing.
+- [ ] Make the GitHub repo private now, if it is not already (D021). Flip it to public only after sign-off.
 - [ ] Request LBMA educational data access for a one-off check of GLD against spot gold. That data is never published.
 - [ ] Paid upgrades, only if you want real options or single-stock data:
   - ORATS ($199/mo) or the Alpha Vantage options plan ($49.99/mo)

@@ -43,9 +43,9 @@ There is no real portfolio. Sample portfolios are built from a documented ETF un
   - **[S]** speculation or judgement
 - Anything labelled [V-s] or [L] must be re-checked before it appears in the final report.
 
-## Open questions (blocking "implement")
+## Open questions
 
-The four open questions (Q1-Q4) are listed in `todo.md`.
+Q1-Q4 were answered on 2026-10-06; see D003, D011, D017 and D021. Still pending: the owner's sign-off on the risk-budget numbers (D012), the API key and network setup, and the word "implement".
 
 ## Status of pending items
 
