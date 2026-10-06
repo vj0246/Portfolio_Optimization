@@ -247,3 +247,22 @@ Research sources are in `docs/research/`. The adversarial review that changed se
 - **Max-Sharpe fallback:** if no asset has positive estimated excess return, fall back to min-variance and log it.
 - **Holdout end date** fixed at 2026-09-30, so later data cannot change the results.
 - **Status:** accepted.
+
+## D024 Crypto cross-source tolerance: reported as FAIL, not loosened
+- **Result:** Coinbase (00:00 UTC hourly close) vs Coin Metrics PriceUSD daily returns.
+  - The q99 absolute difference is 1.8% for BTC and 2.3% for ETH over the full sample, and 1.3% / 1.8% since 2020. The tolerance set before seeing data was 1%.
+  - Return correlation is 0.99.
+- **Hypothesis tested:** a timestamp offset. Rejected. The best alignment among all 24 UTC hours is exactly 00:00 UTC (q99 1.33% vs ≥2.7% for any other hour).
+- **Interpretation [S]:** a single venue's last trade vs a cross-venue reference rate.
+- **Decision:**
+  - Keep the check at its pre-set tolerance and report FAIL.
+  - The decisive timing check passes: the 16:00 ET snapshot correlates 1.000 same-day with the IBIT/ETHA ETFs, against -0.08/-0.05 lagged.
+  - Crypto results are labelled Coinbase-specific.
+- **Status:** accepted.
+
+## D025 Inference conventions fixed at M4
+- **PSR / MinTRL:** follow López de Prado, Lipton & Zoonekynd (2025). The Sharpe variance is evaluated under H0 (at SR0) with divisor T, not at the observed Sharpe with T-1 (the 2012 form). Verified against the paper's numeric example: PSR 0.987 / 0.939, MinTRL 13.029, SE 0.329.
+- **Effective number of trials:** participation ratio of the trial-correlation eigenvalues, a substitute for ONC clustering. Label [S].
+- **Ledoit-Wolf Sharpe-difference test:** delta method with a Newey-West Bartlett HAC instead of prewhitened QS. Size checked by simulation: 400 null pairs give a rejection rate in [2%, 9%] at 5%.
+- **Library compatibility:** PyPortfolioOpt 1.6.0 breaks on scipy 1.18 (a private attribute was removed). It is monkeypatched in tests only, where it serves as an oracle.
+- **Status:** accepted.
