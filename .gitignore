@@ -1,0 +1,15 @@
+# Secrets
+.env
+.env.*
+
+# Vendor data (licensing: never commit)
+data/
+runs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
