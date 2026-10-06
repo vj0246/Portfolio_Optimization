@@ -1,0 +1,63 @@
+[project]
+name = "portopt"
+version = "0.1.0"
+description = "Educational multi-asset portfolio optimization showcase (not investment advice)."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "cvxpy",
+    "pyarrow",
+    "exchange-calendars",
+    "arch",
+    "pydantic",
+    "pyyaml",
+    "requests",
+    "plotly",
+]
+
+[project.optional-dependencies]
+app = ["streamlit"]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+    "mypy",
+    "pandas-stubs",
+    "types-requests",
+    "types-PyYAML",
+    "scikit-learn",
+    "skfolio",
+    "pyportfolioopt",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/portopt"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["portopt"]
+
+[[tool.mypy.overrides]]
+module = ["cvxpy.*", "scipy.*", "arch.*", "exchange_calendars.*", "plotly.*", "pyarrow.*", "streamlit.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

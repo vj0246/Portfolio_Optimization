@@ -1,0 +1,61 @@
+# Pre-registration (D005). Committed before the first backtest; its git hash is cited in the report.
+# Changing anything here after the first backtest must be logged in decisions.md and counted as new trials.
+seed: 20261006
+
+universe:
+  core: [SPY, QQQ, IWM, EFA, EEM, VNQ, TLT, IEF, SHY, LQD, HYG, TIP, GLD, DBC]
+  crypto: [BTC, ETH]
+  hedge_instruments: [SH]
+
+splits:
+  data_start: "2007-04-11"
+  burn_in_sessions: 252
+  development_end: "2019-12-31"
+  validation_start: "2020-01-01"
+  validation_end: "2021-12-31"
+  holdout_start: "2022-01-01"
+  holdout_end: "2026-09-30"
+
+rebalance:
+  frequency: monthly          # signal at last NYSE session of month, execute next session close
+  sensitivity: [quarterly, drift_band_20pct]
+
+grid:
+  methods: [inverse_vol, min_variance, erc, hrp, max_sharpe]
+  benchmarks: [equal_weight, sixty_forty]
+  windows: [252, 504, 756, expanding]
+  covariances: [sample, ewma, ledoit_wolf_cc]
+  selection_metric: net_sharpe_development_regime_u
+
+risk_budget:
+  per_asset_cap: 0.30
+  crypto_per_asset_cap: 0.05
+  turnover_cap: 0.50
+  overlay_ewma_lambda: 0.97
+  overlay_deadband: 0.15
+  regime_u: {vol_cap: 0.10, leverage_cap: 1.0}
+  regime_r: {vol_target: 0.08, leverage_cap: 2.0, borrow_spread_bps: 50}
+  cov_ewma_lambda: 0.97
+
+costs_bps_one_way:
+  default: 7.0
+  overrides: {SPY: 2.0, QQQ: 2.0, IEF: 2.0, SHY: 2.0, TLT: 2.0, GLD: 2.0, SH: 2.0, BTC: 25.0, ETH: 25.0}
+  multipliers: [0.0, 1.0, 2.0, 3.0]
+
+inference:
+  bootstrap_reps: 10000
+  pbo_blocks: 16
+  spa_reps: 10000
+
+hedging:
+  futures_roll_bps_per_quarter: 2.0
+  beta_ewma_lambda: 0.97
+  put_moneyness: 0.95
+  calibration_end: "2019-12-31"   # option-vol calibration uses development data only
+
+stress_windows:
+  gfc: ["2008-09-01", "2009-03-31"]
+  euro_2011: ["2011-07-01", "2011-10-31"]
+  covid: ["2020-02-01", "2020-04-30"]
+  inflation_2022: ["2022-01-01", "2022-12-31"]
+  tariff_2025: ["2025-04-01", "2025-04-30"]
