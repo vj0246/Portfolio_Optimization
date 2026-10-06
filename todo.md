@@ -2,6 +2,8 @@
 
 Claude cannot do these items. Tick them off as you go.
 
+**To wrap up and end the project, follow [`CLOSEOUT.md`](CLOSEOUT.md).**
+
 ## Done
 
 - [x] Answered open questions Q1-Q4 (2026-10-06).
