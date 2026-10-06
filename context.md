@@ -16,8 +16,10 @@ There is no real portfolio. Sample portfolios are built from a documented ETF un
 
 ## Current phase
 
-- Phase 2 (plan) is complete and **awaiting approval**.
-- No code may be written until the owner says "implement".
+- Phase 3 (execution) is complete. The owner said "implement" on 2026-10-06.
+- M0-M8 are built and verified, except the items listed under pending.
+- Findings: `docs/RESULTS.md`. Report: `reports/report.html` (rebuild with `python -m portopt.cli report`).
+- The holdout has been evaluated once (`runs/holdout_done.json`). A re-run needs `--force` and a decisions.md entry.
 
 ## Where things live
 
@@ -26,6 +28,8 @@ There is no real portfolio. Sample portfolios are built from a documented ETF un
 | `plan.md` | Milestones M0-M8 with verification checks, splits, metrics, risk budget |
 | `decisions.md` | Every decision with its rationale and the alternatives rejected (D001+) |
 | `todo.md` | Manual actions the owner must take: API keys, network allowlist, answers to open questions |
+| `docs/RESULTS.md` | Findings with numbers, and what is or isn't verified |
+| `prereg.yaml` | Pre-registered protocol (universe, splits, grid, risk budget) |
 | `docs/research/01_data_audit.md` | Phase 0: sources, licensing, defects, validation tolerances, storage |
 | `docs/research/02_methods.md` | Phase 1a: allocation methods, libraries, constraints |
 | `docs/research/03_hedging.md` | Phase 1b: hedging overlays, cost drag, feasibility |
@@ -51,6 +55,7 @@ Q1-Q4 were answered on 2026-10-06; see D003, D011, D017 and D021. Still pending:
 
 | Item | Status |
 |---|---|
-| Cross-source data validation | Deferred to M1 (needs code) |
-| Exact library versions | Pinned at M0 from PyPI |
-| ETF inception dates | Verified in M1 |
+| Cross-source data validation | 70/73 checks pass (`docs/validation_report.md`). The Tiingo cross-check is pending a key (D022); the crypto tolerance check FAILs, documented in D024 |
+| Exact library versions | Pinned in `uv.lock` |
+| ETF inception dates | Every ETF has full history from 2007-04-11 (no gaps in the panel) |
+| CLL collar replication | Poor fit, low-confidence (D026) |

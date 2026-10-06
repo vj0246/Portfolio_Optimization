@@ -7,6 +7,7 @@ calibrated against the Cboe PPUT (puts) and CLL (calls) indices on development d
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
 
@@ -36,7 +37,7 @@ def third_fridays(sessions: pd.DatetimeIndex) -> pd.DatetimeIndex:
     exp = pd.DatetimeIndex(out)
     pos = sessions.searchsorted(exp, side="right") - 1
     in_range = (pos >= 0) & (exp <= sessions[-1])
-    adj = [sessions[p] if ok else e for p, ok, e in zip(pos, in_range, exp, strict=True)]
+    adj = [sessions[int(p)] if ok else e for p, ok, e in zip(pos, in_range, exp, strict=True)]
     return pd.DatetimeIndex(adj)
 
 
@@ -58,9 +59,9 @@ def option_strategy(
 ) -> pd.Series:
     """Daily returns of 'u units of SPY (dividends reinvested) + u options per leg', PPUT/CLL style.
 
-    Each leg rolls at its expiry (third Friday). On any roll date the unit count is reset so that the
-    option count per leg equals the index units: u = V / (S + sum(sign * P_leg)). Options are marked to
-    model daily. premium_haircut charges a fraction of |premium| on every option trade (bid-ask).
+    Each leg rolls at its expiry (third Friday). On any roll date the unit count is reset so the
+    option count per leg equals the index units: u = V / (S + sum(sign * P_leg)). Options are
+    marked to model daily. premium_haircut charges a fraction of |premium| per option trade.
     """
     idx = pd.DatetimeIndex(close.loc[start:end].index)
     s = close.loc[idx].to_numpy()
@@ -78,10 +79,10 @@ def option_strategy(
     expiry: list[pd.Timestamp | None] = [None] * n
 
     def next_expiry(t: pd.Timestamp, months: int) -> pd.Timestamp:
+        """1-month legs: next monthly expiry. 3-month legs: next quarterly-cycle expiry
+        (Mar/Jun/Sep/Dec), as in the Cboe collar methodology for CLL puts."""
         future = expiries[expiries > t]
-        return (
-            future[months - 1] if months == 1 else future[future.month.isin(_quarter_months(t))][0]
-        )
+        return future[0] if months == 1 else future[future.month.isin([3, 6, 9, 12])][0]
 
     def leg_price(j: int, i: int) -> float:
         e = expiry[j]
@@ -128,11 +129,6 @@ def option_strategy(
     return pd.Series(out[1:], index=idx[1:])
 
 
-def _quarter_months(t: pd.Timestamp) -> list[int]:
-    """Expiry months for 3-month legs: the month three months ahead (any calendar month)."""
-    return [((t.month + 2) % 12) + 1]
-
-
 def index_returns(level: pd.Series) -> pd.Series:
     return level / level.shift(1) - 1.0
 
@@ -153,12 +149,16 @@ def monthly_tracking(model: pd.Series, index: pd.Series) -> dict[str, float]:
 def calibrate_multiplier(
     fit: dict[str, pd.Series],
     target: pd.Series,
-    make_legs: "LegFactory",
+    make_legs: Callable[[float], list[Leg]],
     start: pd.Timestamp,
     end: pd.Timestamp,
     grid: np.ndarray,
 ) -> tuple[float, dict[str, float]]:
-    """Grid-search the vol multiplier minimising squared monthly return differences vs the index."""
+    """Grid-search the vol multiplier so the model's mean monthly return matches the index (D026).
+
+    Matching the mean prices the average cost of the options correctly. Tracking error (roll timing,
+    11am strikes, VWAP fills, listed-strike rounding) is reported as a diagnostic, not fitted.
+    """
     best = (np.inf, float("nan"))
     tgt = index_returns(target).loc[start:end]
     for mult in grid:
@@ -174,7 +174,7 @@ def calibrate_multiplier(
         )
         both = pd.concat([model, tgt], axis=1, keys=["m", "i"]).dropna()
         mo = (1 + both).resample("ME").prod() - 1
-        sse = float(((mo["m"] - mo["i"]) ** 2).sum())
+        sse = abs(float((mo["m"] - mo["i"]).mean()))
         if sse < best[0]:
             best = (sse, float(mult))
     mult = best[1]
@@ -182,11 +182,6 @@ def calibrate_multiplier(
         fit["close"], fit["div"], fit["rf"], fit["vix"], fit["vix3m"], make_legs(mult), start, end
     )
     return mult, monthly_tracking(model, tgt)
-
-
-class LegFactory:
-    def __call__(self, mult: float) -> list[Leg]:  # pragma: no cover - protocol
-        raise NotImplementedError
 
 
 # ---------------------------------------------------------------- delta hedging

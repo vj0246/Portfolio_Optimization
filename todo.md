@@ -2,36 +2,32 @@
 
 Claude cannot do these items. Tick them off as you go.
 
-## Before "implement" (blocking)
+## Done
 
-- [x] **Answer the open questions** (2026-10-06). Q1: core-14 headline with crypto add-on. Q2: run both regimes. Q3: private first, public once verified. Q4: simulator plus put/collar.
-- [ ] **Review `plan.md` and `decisions.md`.**
-- [ ] **Confirm or change the risk-budget numbers** in D012:
-  - 10% vol cap
-  - 30% per-asset cap
-  - crypto capped at 10% in total and 5% per coin
-  - 50% turnover cap
-- [ ] **Create a free Tiingo account and API key**: https://www.tiingo.com
-  - Store it as the environment variable `TIINGO_API_KEY` in the cloud environment settings: session title bar, then the cloud environment menu, then Edit, then environment variables or API credentials. Locally, store it in a `.env` file, which will be gitignored.
-  - **Never paste the key into chat or commit it.** A new session picks up environment changes.
-- [ ] **Allow network access to the data hosts.** In the environment settings, open Network access and choose Custom. Keep the package-manager defaults and add:
-  - `api.tiingo.com`
-  - `api.exchange.coinbase.com`
-  - `community-api.coinmetrics.io`
-  - `fred.stlouisfed.org`
-  - `cdn.cboe.com`
-  - `query1.finance.yahoo.com`
-  - `query2.finance.yahoo.com`
+- [x] Answered open questions Q1-Q4 (2026-10-06).
+- [x] Said "implement" (2026-10-06). The D012 risk-budget defaults were taken as approved.
+- [x] Network access to the data hosts is already open in this environment.
 
-  Docs: https://code.claude.com/docs/en/cloud-environments#network-access
-- [ ] **Say "implement"** to start M0.
+## Recommended next
+
+- [ ] **Read `docs/RESULTS.md` and open `reports/report.html`.**
+  - If you want different risk-budget numbers, say so. Changing `prereg.yaml` after the holdout counts as new trials and must be logged in `decisions.md`.
+- [ ] **Create a free Tiingo API key** (https://www.tiingo.com) to close the pending ETF cross-vendor check (D022).
+  - Store it as the environment variable `TIINGO_API_KEY` in the cloud environment settings: session title bar, then the cloud environment menu, then Edit, then environment variables. Locally, store it in a gitignored `.env`.
+  - Never paste it into chat. Then run: `fetch`, `panel`, `validate`.
+- [ ] **Make the GitHub repo private** if it is not already (D021).
+
+## Before going public (D021)
+
+- [ ] Confirm the published version shows derived outputs only. The report and app already avoid raw ETF prices, but the report includes a chart of the Cboe PPUT index path and a Coin Metrics-derived validation statistic.
+  - Check the Cboe website terms and the Coin Metrics CC BY-NC attribution, or remove those items.
+- [ ] Decide on hosting: GitHub Pages for the static report, and Streamlit Community Cloud or a Hugging Face Space for the app.
 
 ## Optional
 
-- [ ] Get a FRED API key and store it as `FRED_API_KEY`. Only needed if the plain FRED CSV download turns out to be rate-limited.
-- [ ] Make the GitHub repo private now, if it is not already (D021). Flip it to public only after sign-off.
+- [ ] Get a FRED API key (`FRED_API_KEY`). Only needed if the CSV endpoint starts rate-limiting.
 - [ ] Request LBMA educational data access for a one-off check of GLD against spot gold. That data is never published.
-- [ ] Paid upgrades, only if you want real options or single-stock data:
-  - ORATS ($199/mo) or the Alpha Vantage options plan ($49.99/mo)
-  - Norgate Platinum ($630/yr) for survivorship-free US stocks
-- [ ] Approve any optional scope listed in `plan.md` §6.
+- [ ] Paid upgrades:
+  - Real option chains (ORATS $199/mo, or the Alpha Vantage options plan $49.99/mo) would replace the model-priced options and fix the weak CLL fit.
+  - Norgate Platinum ($630/yr) for survivorship-free single stocks.
+- [ ] Approve any optional scope in `plan.md` section 6, for example CVaR, Schur, HERC, trend-following overlay, CPCV appendix.

@@ -11,7 +11,18 @@ from portopt.config import load_prereg
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="portopt")
     parser.add_argument(
-        "command", choices=["fetch", "validate", "panel", "dev", "validation", "holdout", "extras"]
+        "command",
+        choices=[
+            "fetch",
+            "validate",
+            "panel",
+            "dev",
+            "validation",
+            "holdout",
+            "extras",
+            "hedging",
+            "report",
+        ],
     )
     parser.add_argument("--force", action="store_true", help="re-run holdout (log in decisions.md)")
     args = parser.parse_args(argv)
@@ -29,6 +40,14 @@ def main(argv: list[str] | None = None) -> None:
         from portopt.data.validate import write_report
 
         write_report(p)
+    elif args.command == "report":
+        from portopt.report import build
+
+        print(build(p))
+    elif args.command == "hedging":
+        from portopt.hedging.study import stage_hedging
+
+        stage_hedging(p)
     else:
         from portopt import research
 

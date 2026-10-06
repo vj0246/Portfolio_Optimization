@@ -266,3 +266,23 @@ Research sources are in `docs/research/`. The adversarial review that changed se
 - **Ledoit-Wolf Sharpe-difference test:** delta method with a Newey-West Bartlett HAC instead of prewhitened QS. Size checked by simulation: 400 null pairs give a rejection rate in [2%, 9%] at 5%.
 - **Library compatibility:** PyPortfolioOpt 1.6.0 breaks on scipy 1.18 (a private attribute was removed). It is monkeypatched in tests only, where it serves as an oracle.
 - **Status:** accepted.
+
+## D026 Option-vol calibration: match the mean, report tracking error
+- **What was tried first:** minimizing squared monthly return differences against Cboe PPUT.
+  - It chose a put multiplier of 0.86, at which the model beat PPUT by 3.0%/yr in-sample.
+  - This violates the plan's own rule: if the model beats PPUT, the vol input is too low. Puts priced that way look too cheap.
+- **Decision:** calibrate each multiplier so the model's mean monthly return matches the index on development data (method of moments).
+  - Put: 1.05 x VIX. In-sample gap -0.08%/yr; out-of-sample (2020+) +1.0%/yr; monthly correlation 0.99.
+  - Tracking error (roll timing, 11:00 strikes, VWAP fills, listed-strike rounding) is reported as a diagnostic, not fitted.
+- **CLL put cycle fixed to the Cboe methodology [V]:** 3-month puts expire on the Mar/Jun/Sep/Dec cycle (https://cdn.cboe.com/api/global/us_indices/governance/CLL_Methodology.pdf).
+- **CLL limitations:**
+  - The call multiplier sits at its grid lower bound (0.3), and the model still beats CLL by 0.9%/yr.
+  - The cross-roll rule is not modeled.
+  - Collar results are labelled low-confidence. Their conclusion (dominated by static de-risk) only gets stronger once that bias is accounted for.
+- **Status:** accepted.
+
+## D027 Dashboard scope
+- **Decision:** the Streamlit app reads only derived artefacts in `runs/`.
+  - Interactive controls: period, regime, strategies, and a cost-multiplier selector (precomputed sensitivity), plus tabs for weights, stress, crypto and hedging.
+- **Deviation from plan M8:** vol target and EWMA λ are not interactive. Making them live would mean re-simulating in the app from returns, which breaks the "derived outputs only" rule (D021). They are fixed by `prereg.yaml`.
+- **Status:** accepted (owner can request precomputed variants).
